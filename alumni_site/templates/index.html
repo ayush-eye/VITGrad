@@ -1,0 +1,332 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Information System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <!-- Header -->
+    <header class="glass-header">
+        <div class="header-content">
+            <div class="logo-container" style="display: flex; align-items: center;">
+                <img src="{% static 'images/vit_logo.webp' %}" alt="VITGrad Logo" class="logo-img" style="height: 40px; width: auto; margin-right: 10px;">
+                <h1 class="logo">VITGrad</h1>
+            </div>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#home" class="active">Home</a></li>
+                    <li><a href="#alumni">Alumni</a></li>
+                    <li><a href="#events">Events</a></li>
+                    <li><a href="#careers">Careers</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="header-actions">
+                <a href="{% url 'login' %}" class="btn-login"><i class="fas fa-sign-in-alt"></i> Sign In</a>
+            </div>
+            <div class="header-actions">
+                <a href="{% url 'student_login' %}" class="btn-login"><i class="fas fa-sign-in-alt"></i> Student Sign In</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="swiper hero-swiper">
+            <div class="swiper-wrapper">
+                <div class="swiper-slide" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{% static "images/slide1.jpg" %}')">
+                    <div class="slide-content">
+                        <h2 class="slide-title">Reconnect. Network. Thrive.</h2>
+                        <p class="slide-text">Join our global community of successful alumni</p>
+                    </div>
+                </div>
+                <div class="swiper-slide" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('{% static "images/slide2.jpg" %}')">
+                    <div class="slide-content">
+                        <h2 class="slide-title">Career Opportunities</h2>
+                        <p class="slide-text">Explore exclusive job offers and mentorship programs</p>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-decorative-line"></div>
+            <div class="swiper-pagination"></div>
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
+        </div>
+        <div class="scroll-indicator">
+            <div class="mouse"></div>
+        </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section class="features">
+        <div class="section-header">
+            <div class="section-decoration"></div>
+            <h2 class="section-title">Why Join Our Community?</h2>
+            <p class="section-subtitle">Discover the benefits of staying connected</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+                <i class="fas fa-users"></i>
+                <h3>Networking</h3>
+                <p>Connect with alumni across different industries and regions</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+                <i class="fas fa-briefcase"></i>
+                <h3>Career Support</h3>
+                <p>Access exclusive job opportunities and career resources</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
+                <i class="fas fa-calendar-alt"></i>
+                <h3>Events</h3>
+                <p>Participate in alumni reunions and professional workshops</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Alumni Section -->
+    <section id="alumni" class="alumni-section">
+        <div class="section-header">
+            <h2 class="section-title">Our Alumni Network</h2>
+            <p class="section-subtitle">Connect with successful graduates from our institution</p>
+            <div class="section-controls">
+                <button class="alumni-prev"><i class="fas fa-chevron-left"></i></button>
+                <button class="alumni-next"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+        <div class="alumni-grid">
+            <div class="alumni-card">
+                <div class="alumni-image">
+                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Alumni 1" style="object-fit: cover; height: 250px;">
+                </div>
+                <div class="alumni-info">
+                    <h3>John Doe</h3>
+                    <p>Software Engineer at Google</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="alumni-card">
+                <div class="alumni-image">
+                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Alumni 2">
+                </div>
+                <div class="alumni-info">
+                    <h3>Jane Smith</h3>
+                    <p>Product Manager at Microsoft</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="alumni-card">
+                <div class="alumni-image">
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Alumni 3">
+                </div>
+                <div class="alumni-info">
+                    <h3>Mike Johnson</h3>
+                    <p>Data Scientist at Amazon</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Events Section -->
+    <section id="events" class="events-section">
+        <div class="section-header">
+            <h2 class="section-title">Upcoming Events</h2>
+            <p class="section-subtitle">Join us for exciting alumni gatherings and workshops</p>
+        </div>
+        {% for event in events %}
+        <div class="event-card">
+            <div class="event-date">
+                <span class="day">{{ event.event_date.day }}</span>
+                <span class="month">{{ event.event_date|date:"b" }}</span>
+            </div>
+            <div class="event-content">
+                <h3>{{ event.event_name }}</h3>
+                <p>{{ event.description }}</p>
+            </div>
+        </div>
+        {% empty %}
+        <p>No upcoming events.</p>
+        {% endfor %}        
+        </div>
+    </section>
+
+    <!-- Careers Section -->
+    <section id="careers" class="careers-section">
+        <div class="section-header">
+            <h2 class="section-title">Career Opportunities</h2>
+            <p class="section-subtitle">Explore exclusive job offers from our partner companies</p>
+        </div>
+        <div class="careers-grid">
+            <div class="career-card">
+                <div class="company-logo">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" alt="Google" style="max-height: 40px; width: auto;">
+                </div>
+                <div class="career-content">
+                    <h3>Senior Software Engineer</h3>
+                    <p>Join our team to build innovative solutions using cutting-edge technologies.</p>
+                    <a href="#" class="btn-apply">Apply Now</a>
+                </div>
+            </div>
+            <div class="career-card">
+                <div class="company-logo">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" alt="Microsoft">
+                </div>
+                <div class="career-content">
+                    <h3>Product Manager</h3>
+                    <p>Lead product development and drive innovation in cloud services.</p>
+                    <a href="#" class="btn-apply">Apply Now</a>
+                </div>
+            </div>
+            <div class="career-card">
+                <div class="company-logo">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" alt="Amazon">
+                </div>
+                <div class="career-content">
+                    <h3>Data Scientist</h3>
+                    <p>Work on machine learning models and data analytics projects.</p>
+                    <a href="#" class="btn-apply">Apply Now</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+        <div class="section-header">
+            <h2 class="section-title">Get in Touch</h2>
+            <p class="section-subtitle">We'd love to hear from you</p>
+        </div>
+        <div class="contact-container">
+            <div class="contact-info">
+                <a href="https://maps.app.goo.gl/J9ebPyZMt1rZPstaA" target="_blank" style="text-decoration: none; color: inherit;">
+                    <div class="info-card" style="cursor: pointer;">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <h3>Visit Us</h3>
+                        <p>Vishwakarma Institute of Technology<br>Pune, Maharashtra 411037</p>
+                    </div>
+                </a>                
+                <div class="info-card">
+                    <i class="fas fa-phone"></i>
+                    <h3>Call Us</h3>
+                    <p>+91 1234567890<br>+91 9876543210</p>
+                </div>
+                <div class="info-card">
+                    <i class="fas fa-envelope"></i>
+                    <h3>Email Us</h3>
+                    <p>alumni@vit.ac.in<br>support@vit.ac.in</p>
+                </div>
+            </div>
+            <div class="contact-form">
+                <form>
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <input type="text" id="subject" name="subject" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <h4>VITGrad</h4>
+                <p>Connecting alumni worldwide since 2024</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#">Alumni Directory</a></li>
+                    <li><a href="#">Events Calendar</a></li>
+                    <li><a href="#">Career Portal</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Contact</h4>
+                <p><i class="fas fa-map-marker-alt"></i> Vishwakarma Institute of Technology, Pune</p>
+                <p><i class="fas fa-envelope"></i> alumni@vit.ac.in</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 VITGrad. All rights reserved</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        const swiper = new Swiper('.hero-swiper', {
+            effect: 'fade',
+            loop: true,
+            autoplay: {
+                delay: 5000,
+                disableOnInteraction: false,
+            },
+            navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev',
+            },
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+            },
+        });
+
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        // Initialize alumni carousel
+        const alumniSwiper = new Swiper('.alumni-grid', {
+            slidesPerView: 1,
+            spaceBetween: 30,
+            navigation: {
+                nextEl: '.alumni-next',
+                prevEl: '.alumni-prev',
+            },
+            breakpoints: {
+                768: { slidesPerView: 2 },
+                1024: { slidesPerView: 3 }
+            }
+        });
+    </script>
+</body>
+</html>

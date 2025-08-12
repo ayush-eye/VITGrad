@@ -1,0 +1,2043 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Dashboard - VITGrad</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        /* Layout Structure */
+        * {
+            box-sizing: border-box;
+        }
+    
+        .dashboard-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+    
+        .dashboard-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+    
+        .dashboard-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 1rem;
+            gap: 2rem;
+        }
+    
+        /* Posts Section */
+        .posts-section {
+            flex: 1;
+            overflow-y: auto;
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+        }
+    
+        .posts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid #f0f2f5;
+        }
+    
+        .btn-new-post {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.2s;
+        }
+    
+        .btn-new-post:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+    
+        /* Post Components */
+        .posts-grid {
+            display: grid;
+            gap: 2rem;
+        }
+    
+        .post-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+            overflow: hidden;
+        }
+    
+        .post-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+    
+        .post-author {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            background: linear-gradient(90deg, #f8fafc, #ffffff);
+            border-bottom: 1px solid #f1f5f9;
+        }
+    
+        .post-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            margin-right: 1rem;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+    
+        .author-info h4 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #1e293b;
+        }
+    
+        .post-time {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin: 0;
+        }
+    
+        .post-content {
+            padding: 1.5rem;
+            position: relative;
+        }
+    
+        .post-text {
+            color: #334155;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+    
+        .post-image {
+            width: 100%;
+            border-radius: 8px;
+            margin-top: 1rem;
+            transition: transform 0.3s;
+            cursor: zoom-in;
+        }
+    
+        .post-image:hover {
+            transform: scale(1.02);
+        }
+    
+        .post-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: #f8fafc;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .posts-scroll-container {
+            max-height: 70vh; /* Adjust based on your layout */
+            overflow-y: auto;
+            padding-right: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        /* Optional: smooth scrollbar styling */
+        .posts-scroll-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .posts-scroll-container::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 10px;
+        }
+        
+        .posts-scroll-container::-webkit-scrollbar-thumb:hover {
+            background-color: #94a3b8;
+        }
+        
+    
+        .action-group {
+            display: flex;
+            gap: 1.5rem;
+        }
+    
+        .btn-action {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            margin: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-action i {
+            margin-right: 5px;
+        }
+        
+        .blink {
+            animation: blink-animation 0.5s ease-in-out 2;
+        }
+        
+        @keyframes blink-animation {
+            0% { opacity: 1; }
+            25% { opacity: 0; }
+            50% { opacity: 1; }
+            75% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+    
+        .btn-action:hover {
+            background: #f1f5f9;
+            color: #2563eb;
+        }
+    
+        .btn-action.active {
+            color: #2563eb;
+            font-weight: 600;
+        }
+    
+        .post-tags {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+    
+        .post-tag {
+            background: #e2e8f0;
+            color: #475569;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+    
+        .post-tag:hover {
+            background: #cbd5e1;
+        }
+    
+        .comment-preview {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            background: #ffffff;
+            border-top: 1px solid #f1f5f9;
+        }
+    
+        .comment-input {
+            flex-grow: 1;
+            padding: 0.8rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+    
+        .comment-input:focus {
+            border-color: #2563eb;
+        }
+    
+        .emoji-reactions {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0 1.5rem 1rem;
+        }
+    
+        .emoji-button {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+    
+        .emoji-button:hover {
+            background: #f8fafc;
+            transform: scale(1.1);
+        }
+
+        /* Add modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        /* Additional styles for new sections */
+        .content-section {
+            display: none;
+            padding: 2rem;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        /* Profile Section Styles */
+        .profile-grid {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .profile-details {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Events Section Styles */
+        .events-grid {
+            display: flex;
+            flex-direction: column;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); /* Ensures the cards take up full width and adjust based on screen size */
+            gap: 10px; /* Adjust space between the event cards */
+            width: 100%; /* Ensure it takes up the full width of the parent container */
+        }
+
+        .event-card {
+            background: #fff; /* Event card background */
+            border-radius: 8px; /* Rounded corners */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Soft shadow around the cards */
+            overflow: hidden; /* Ensure content stays within the card */
+        }
+
+        .event-image {
+            position: relative;
+            height: 200px;
+        }
+
+        .event-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .event-date {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        .events-title{
+            justify-content: center;
+        }
+
+        /* Careers Section Styles */
+        .careers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .career-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        /* Messages Section Styles */
+        .messages-container {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 1rem;
+            height: calc(100vh - 200px);
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .messages-sidebar {
+            border-right: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message-chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .message-input {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border-top: 1px solid #eee;
+        }
+
+        /* Connections Section Styles */
+        .connections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .connection-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .connection-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.4);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background-color: #fff;
+            margin: 2% auto;
+            padding: 25px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            min-height: 300px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-scroll-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 5px;
+            margin: 15px 0;
+            border-top: 1px solid #eee;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-actions {
+            padding: 15px 0 5px;
+            text-align: right;
+        }
+        
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .close {
+            position: absolute;
+            right: 25px;
+            top: 15px;
+            color: #aaa;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: #666;
+        }
+        
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+        
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-logout {
+            color: #333;
+            font-size: 18px;
+            text-decoration: none;
+            padding: 8px 12px;
+            background-color: #eee;
+            border-radius: 6px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .btn-logout:hover {
+            background-color: #ddd;
+        }
+
+        .dashboard-header {
+            padding: 10px 20px;
+            background-color: #f5f5f5;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .btn-circle {
+            width: 35px;
+            height: 35px;
+            padding: 6px 0;
+            border-radius: 50%;
+            text-align: center;
+            font-size: 16px;
+            line-height: 1.42857;
+        }
+
+        .section-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .text-gradient-primary {
+            background: linear-gradient(90deg, #4e54c8 0%, #8f94fb 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .donation-card {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        
+        .donation-card:hover {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+        }
+        
+        .hover-lift {
+            transition: transform 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+        }
+        
+        .icon-circle {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        
+        .floating-icon {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 3.5rem;
+            opacity: 0.1;
+        }
+        
+        .bg-white-20 {
+            background-color: rgba(255,255,255,0.2);
+        }
+        
+        .text-white-80 {
+            color: rgba(255,255,255,0.8);
+        }
+
+        /* Profile Section Styles */
+        .profile-card-wrapper {
+            position: relative;
+            padding: 1px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(78,84,200,0.2) 0%, rgba(143,148,251,0.2) 100%);
+        }
+        
+        .profile-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .avatar-wrapper {
+            position: relative;
+            margin-right: 20px;
+        }
+        
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .online-status {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            width: 16px;
+            height: 16px;
+            background-color: #4CAF50;
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+        
+        .profile-info {
+            flex: 1;
+        }
+        
+        .profile-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: #2d3748;
+        }
+        
+        .profile-batch {
+            color: #718096;
+            margin-bottom: 10px;
+        }
+        
+        .profile-badges {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .profile-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+        }
+        
+        .detail-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1rem;
+        }
+        
+        .detail-content {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .detail-label {
+            font-size: 0.75rem;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .detail-value {
+            font-weight: 500;
+            color: #2d3748;
+        }
+        
+        .profile-social {
+            display: flex;
+            justify-content: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        /* Text Gradient */
+        .text-gradient-primary {
+            background: linear-gradient(90deg, #4e54c8 0%, #8f94fb 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Hover Effects */
+        .hover-lift {
+            transition: transform 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-3px);
+        }
+    </style>
+
+</head>
+
+<body class="dashboard-body">
+    <!-- Dashboard Wrapper -->
+    <div class="dashboard-wrapper">
+        <!-- Side Menu -->
+        <aside class="dashboard-sidebar">
+            <div class="sidebar-header">
+                <img src="{% static 'images/vit_logo.webp' %}" alt="VITGrad Logo" class="logo-img" style="height: 50px; margin-right: 10px;">
+                <h1 class="logo">VITGrad</h1>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="#dashboard" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="#profile"><i class="fas fa-user-edit"></i> Update Profile</a></li>
+                    <li><a href="#events"><i class="fas fa-calendar-alt"></i> Events</a></li>
+                    <li><a href="#my-posts"><i class="fas fa-file-alt"></i> My Posts</a></li>
+                    <li><a href="#donations"><i class="fas fa-hand-holding-usd"></i> Donations</a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Header -->
+            <header class="dashboard-header">
+                <div class="header-content">
+                    <h2>Welcome Back, {{ account_holder.alumni_name }}!</h2>
+                    <div class="header-actions">
+                        <a href="#" class="btn-logout" data-logout-url="{% url 'logout' %}" onclick="confirmLogout(event)">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </header>
+
+                    <div class="content-section active" id="dashboard-section">
+                        <div class="posts-header">
+                            <h3>Community Feed</h3>
+                            <button class="btn-new-post">
+                                <i class="fas fa-plus"></i>
+                                Create New Post
+                            </button>
+                        </div>
+                        
+                        <div class="posts-scroll-container">
+                            <div class="posts-grid">
+                                {% for post in posts %}
+                                <div class="post-card" data-post-id="{{ post.post_id }}">
+                                  <div class="post-author">
+                                    {% if post.avatar %}
+                                      <img src="{{ post.avatar.url }}" alt="User" class="post-avatar">
+                                    {% else %}
+                                      <img src="{% static 'images/avatar.png' %}" alt="User" class="post-avatar">
+                                    {% endif %}
+                                    <div class="author-info">
+                                      <h4>{{ post.author_name }}</h4>
+                                      <p class="post-time">{{ post.created_at|timesince }} ago · <i class="fas fa-globe-asia"></i></p>
+                                    </div>
+                                    <button class="btn-action"><i class="fas fa-ellipsis-h"></i></button>
+                                  </div>
+                                  
+                                  <div class="post-content">
+                                    <p class="post-text">{{ post.content }}</p>
+                                    
+                                    {% if post.image %}
+                                      <img src="{{ post.image.url }}" class="post-image" alt="Post image">
+                                    {% endif %}
+                  
+                                    <div class="post-tags">
+                                      <span class="post-tag">#Alumni</span>
+                                      <span class="post-tag">#Post</span>
+                                    </div>
+                                  </div>
+                  
+                                  <div class="post-actions">
+                                    <div class="action-group">
+                                      <button class="btn-action like-btn">
+                                        <i class="fas fa-thumbs-up"></i> Like
+                                      </button>
+                                      <button class="btn-action">
+                                        <i class="fas fa-comment-alt"></i> Comment
+                                      </button>
+                                      <button class="btn-action share-btn" data-post-url="https://yourdomain.com/post/{{ post.post_id }}">
+                                        <i class="fas fa-share"></i> Share
+                                      </button>
+                                    </div>
+                                  </div>
+                  
+                                  <!-- Comment Section -->
+                                  <div class="post-comments">
+                                    <div class="existing-comments" id="comments-{{ post.post_id }}">
+                                      <!-- New comments will appear here -->
+                                    </div>
+                                    <div class="add-comment">
+                                      <input type="text" class="comment-input" placeholder="Write a comment..." data-post-id="{{ post.post_id }}">
+                                      <button class="btn-comment" data-post-id="{{ post.post_id }}">
+                                        <i class="fas fa-paper-plane"></i>
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+                              {% empty %}
+                                <p>No posts to show.</p>
+                              {% endfor %}
+                            </div>
+                        </div>
+                        
+                                
+                                    
+                    </div>
+
+                <!-- Profile Section -->
+                <div class="content-section" id="profile-section">
+                    <div class="section-header d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <span class="section-badge bg-primary bg-opacity-10 text-primary mb-2">Your Identity</span>
+                            <h2 class="mb-0 display-6 fw-bold">My <span class="text-gradient-primary">Profile</span></h2>
+                        </div>
+                        <button class="btn btn-primary rounded-pill px-4 py-2 shadow-sm hover-lift" onclick="showProfileModal()">
+                            <i class="fas fa-pencil-alt me-2"></i> Edit Profile
+                        </button>
+                    </div>
+
+                    <div class="profile-card-wrapper">
+                        <div class="profile-card glass-morphism">
+                            <div class="profile-header">
+                                <div class="avatar-wrapper">
+                                    <img src="{{ account_holder.avatar.url }}" alt="Profile" class="profile-avatar">
+                                    <div class="online-status"></div>
+                                </div>
+                                <div class="profile-info">
+                                    <h3 class="profile-name">{{ account_holder.alumni_name }}</h3>
+                                    <p class="profile-batch">Class of {{ account_holder.graduation_year }}</p>
+                                    <div class="profile-badges">
+                                        <span class="badge bg-primary bg-opacity-10 text-primary">Alumni</span>
+                                        <span class="badge bg-success bg-opacity-10 text-success">Verified</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="profile-details">
+                                <div class="detail-item">
+                                    <div class="detail-icon bg-primary bg-opacity-10 text-primary">
+                                        <i class="fas fa-envelope"></i>
+                                    </div>
+                                    <div class="detail-content">
+                                        <span class="detail-label">Email</span>
+                                        <span class="detail-value">{{ account_holder.alumni_email }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <div class="detail-icon bg-info bg-opacity-10 text-info">
+                                        <i class="fas fa-phone"></i>
+                                    </div>
+                                    <div class="detail-content">
+                                        <span class="detail-label">Phone</span>
+                                        <span class="detail-value">{{ account_holder.alumni_phone }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <div class="detail-icon bg-warning bg-opacity-10 text-warning">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </div>
+                                    <div class="detail-content">
+                                        <span class="detail-label">Location</span>
+                                        <span class="detail-value">{{ account_holder.address }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="detail-item">
+                                    <div class="detail-icon bg-success bg-opacity-10 text-success">
+                                        <i class="fas fa-briefcase"></i>
+                                    </div>
+                                    <div class="detail-content">
+                                        <span class="detail-label">Profession</span>
+                                        <span class="detail-value">{{ account_holder.jobpost }} at {{ account_holder.company }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+
+               <!-- Events Section -->
+                <div class="content-section" id="events-section">
+                    <div class="section-header">
+                        <h2>Events</h2>
+                    </div>
+
+                    <!-- Pending Invitations -->
+                    <div class="invitations-container">
+                        <h2 class="invitations-title">Your Event Invitations</h2>
+                        
+                        {% if invitations %}
+                            <div class="invitations-grid">
+                                {% for invitation in invitations %}
+                                    <div class="invitation-card invitation-pending" id="invitation-card-{{ invitation.inv_id }}">
+                                        <div class="invitation-event-info">
+                                            <div class="invitation-status-badge status-pending">Pending</div>
+                                            <h3 class="invitation-event-name">{{ invitation.event.event_name }}</h3>
+                                            <p class="invitation-event-date">
+                                                <i class="icon-calendar"></i>
+                                                {{ invitation.event.event_date|date:"F j, Y" }}
+                                            </p>
+                                            <p class="invitation-event-time">
+                                                <i class="icon-clock"></i>
+                                                {{ invitation.event.start_time|time:"g:i A" }} - {{ invitation.event.end_time|time:"g:i A" }}
+                                            </p>
+                                            <p class="invitation-event-location">
+                                                <i class="icon-location"></i>
+                                                {{ invitation.event.location }}
+                                            </p>
+                                        </div>
+                                        
+                                        <div class="invitation-actions">
+                                            <form method="post" action="{% url 'respond_to_invitation' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="invitation_id" value="{{ invitation.inv_id }}">
+                                                <input type="hidden" name="response" value="accepted">
+                                                <button type="submit" class="invitation-accept-btn">Accept</button>
+                                            </form>
+                                            <form method="post" action="{% url 'respond_to_invitation' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="invitation_id" value="{{ invitation.inv_id }}">
+                                                <input type="hidden" name="response" value="declined">
+                                                <button type="submit" class="invitation-decline-btn">Decline</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="invitations-empty">You have no pending invitations.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Accepted Events (Upcoming) -->
+                    <div class="events-container">
+                        <h2 class="events-title">Your Upcoming Events</h2>
+                        <br>
+                        
+                        {% if upcoming_events %}
+                            <div class="events-grid">
+                                {% for up_event in upcoming_events %}
+                                    <div class="event-card event-accepted">
+                                        <div class="event-info">
+                                            <div class="event-status-badge status-accepted">Attending</div>
+                                            <h3 class="event-name">{{ up_event.event.event_name }}</h3>
+                                            <p class="event-date">
+                                                <i class="icon-calendar"></i>
+                                                {{ up_event.event.event_date|date:"F j, Y" }}
+                                            </p>
+                                            <p class="event-location">
+                                                <i class="icon-location"></i>
+                                                {{ up_event.event.location }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="events-empty">You have no upcoming events.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Past Events (Attended/Declined) -->
+                    <div class="events-container">
+                        <h2 class="events-title">Your Past Events</h2>
+                        
+                        {% if past_events %}
+                            <div class="events-grid">
+                                {% for up_event in past_events %}
+                                    <div class="event-card event-{{ event.status|lower }}">
+                                        <div class="event-info">
+                                            <div class="event-status-badge status-{{ up_event.event.status|lower }}">
+                                                {{ up_event.event.status }}
+                                            </div>
+                                            <h3 class="event-name">{{ up_event.event.event_name }}</h3>
+                                            <p class="event-date">
+                                                <i class="icon-calendar"></i>
+                                                {{ up_event.event.event_date|date:"F j, Y" }}
+                                            </p>
+                                            <p class="event-location">
+                                                <i class="icon-location"></i>
+                                                {{ up_event.event.location }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="events-empty">You have no past events.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+
+                <!-- My Posts Section -->
+                <div class="content-section" id="my-posts-section">
+                    <div class="section-header">
+                        <h2>My Posts</h2>
+                        <button class="btn-primary" onclick="showPostModal()">
+                            <i class="fas fa-plus"></i> New Post
+                        </button>
+                    </div>
+                    <div class="posts-scroll-container">
+                        <div class="posts-grid">
+                            {% for post in self_posts %}
+                            <div class="post-card">
+                                <div class="post-author">
+                                    <img src="{{ post.avatar.url }}" alt="User" class="post-avatar">
+                                    <div class="author-info">
+                                        <h4>{{ post.author_name }}</h4>
+                                        <p class="post-time">{{ post.created_at|timesince }} ago · <i class="fas fa-globe-asia"></i></p>
+                                    </div>
+                                    <!-- Post Actions -->
+                                    <div class="post-actions">
+                                        <form action="{% url 'delete_post' %}" method="POST" onsubmit="return confirm('Are you sure?');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="post_id" value="{{ post.post_id }}">
+                                            <button type="submit" class="btn btn-outline-danger btn-circle">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                                
+                                <div class="post-content">
+                                    <p class="post-text">{{ post.content }}</p>
+                                    
+                                    {% if post.image %}
+                                        <img src="{{ post.image.url }}" class="post-image" alt="Post image">
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% empty %}
+                                <p>No posts to show.</p>
+                            {% endfor %}
+                        </div>
+                    </div>                    
+                </div>
+
+                <!-- Donations Section -->
+<div class="content-section" id="donations-section">
+    <div class="section-header d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="section-badge bg-primary bg-opacity-10 text-primary mb-2">Giving Back</span>
+            <h2 class="mb-0 display-6 fw-bold">Your <span class="text-gradient-primary">Donations</span></h2>
+        </div>
+        <button class="btn btn-primary rounded-pill px-4 py-2 shadow-sm hover-lift" onclick="showDonationModal()">
+            <i class="fas fa-sparkles me-2"></i> Make Donation
+        </button>
+    </div>
+
+    <!-- Donation Info Cards -->
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card border-0 rounded-4 h-100 bg-primary bg-gradient donation-card">
+                        <div class="card-body p-4 position-relative overflow-hidden">
+                            <div class="floating-icon">
+                                <i class="fas fa-wallet"></i>
+                            </div>
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="icon-circle bg-white-20 me-3">
+                                    <i class="fas fa-wallet text-white"></i>
+                                </div>
+                                <h5 class="card-title fw-bold text-white mb-0">Total Donated</h5>
+                            </div>
+                            <p class="display-5 mb-2 text-white fw-bold">₹{{ donation_data.total_donated }}</p>
+                            <div class="progress bg-white-20 mt-3" style="height: 6px;">
+                                <div class="progress-bar bg-white" style="width: 85%"></div>
+                            </div>
+                            <p class="small text-white-80 mt-2 mb-0">Thanks for supporting our cause!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card border-0 rounded-4 h-100 bg-white donation-card hover-lift">
+                        <div class="card-body p-4 position-relative">
+                            <span class="badge bg-success bg-opacity-10 text-success mb-3">Recent</span>
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="icon-circle bg-success bg-opacity-10 text-success me-3">
+                                    <i class="fas fa-calendar-alt"></i>
+                                </div>
+                                <h5 class="card-title fw-bold mb-0">Last Donation</h5>
+                            </div>
+                            <p class="display-5 mb-2 text-dark fw-bold">₹{{ donation_data.latest_donation.amount }}</p>
+                            <p class="small text-muted mb-3">on {{ donation_data.latest_donation.date }}</p>
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                </div>
+                                <div class="flex-grow-1 small">Successfully processed</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card border-0 rounded-4 h-100 bg-white donation-card hover-lift">
+                        <div class="card-body p-4 position-relative">
+                            <span class="badge bg-warning bg-opacity-10 text-warning mb-3">Milestone</span>
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="icon-circle bg-warning bg-opacity-10 text-warning me-3">
+                                    <i class="fas fa-donate"></i>
+                                </div>
+                                <h5 class="card-title fw-bold mb-0">Times Donated</h5>
+                            </div>
+                            <p class="display-5 mb-2 text-dark fw-bold">{{ donation_data.donation_count }} Times</p>
+                            <div class="d-flex align-items-center mt-3">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-medal text-warning me-2"></i>
+                                </div>
+                                <div class="flex-grow-1 small">You're making a real impact!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+                
+                    <!-- Donation Modal -->
+                    <div id="paymentModal" class="modal">
+                        <div class="modal-content">
+                          <span class="close" onclick="closeDonationModal()">&times;</span>
+                          <h2>Make a Donation</h2>
+                          <form id="donationForm" method="POST" action="{% url 'fake_payment' %}">
+                            {% csrf_token %}
+                            <div class="form-scroll-container">
+                      
+                              <div class="form-group">
+                                <label>Payment Method <span class="required">*</span></label>
+                                <select name="payment_method" required onchange="togglePaymentFields(this.value)">
+                                  <option value="">Select</option>
+                                  <option value="UPI">UPI</option>
+                                  <option value="Wallet">Wallet</option>
+                                  <option value="Netbanking">Netbanking</option>
+                                </select>
+                              </div>
+                      
+                              <div class="form-group" id="upiField" style="display:none;">
+                                <label>UPI ID <span class="required">*</span></label>
+                                <input type="text" name="upi_id" placeholder="example@upi" />
+                              </div>
+                      
+                              <div class="form-group" id="walletField" style="display:none;">
+                                <label>Wallet Number <span class="required">*</span></label>
+                                <input type="text" name="wallet_number" placeholder="9999999999" />
+                              </div>
+                      
+                              <div class="form-group">
+                                <label><i class="fas fa-notes-medical"></i> Notes <span class="required">*</span></label>
+                                <input type="text" name="notes" placeholder="Type Notes Here" required />
+                              </div>
+                      
+                              <div class="form-group">
+                                <label>Amount <span class="required">*</span></label>
+                                <input type="number" name="amount" placeholder="500" required />
+                              </div>
+                      
+                              <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">Simulate Donation</button>
+                              </div>
+                            </div>
+                          </form>
+                        </div>
+                      </div>  
+                                        
+
+                      
+    {% comment %} modal for update profile {% endcomment %}
+     <!-- Profile Modal -->
+     <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Edit Profile</h2>
+            <div class="form-scroll-container">
+                <form id="profileForm" method="POST" action="{% url 'update_alumni_profile' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Profile Picture</label>
+                        <input type="file" name="profile_picture" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label>Company</label>
+                        <input type="text" name="alumni_company" value="{{ account_holder.alumni_company }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Job Post</label>
+                        <input type="text" name="alumni_jobpost" value="{{ account_holder.alumni_jobpost }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="alumni_name" value="{{ account_holder.alumni_name }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="alumni_email" value="{{ account_holder.alumni_email }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" name="alumni_phone" value="{{ account_holder.alumni_phone }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea name="address" required>{{ account_holder.address }}</textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn-primary" form="profileForm">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    {% comment %} add post modal {% endcomment %}
+       <!-- Post Modal -->
+       <div id="postModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Create New Post</h2>
+            <form id="postForm" method="POST" action="{% url 'create_post' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-scroll-container">
+                    <div class="form-group">
+                        <label>Post Content <span class="required">*</span></label>
+                        <textarea name="content" rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Add Image (Optional)</label>
+                        <input type="file" name="image" accept="image/*">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Publish Post</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('donationForm').addEventListener('submit', function (e) {
+            e.preventDefault(); // Prevent default form submission to simulate the payment
+    
+            const form = this;
+          
+            // Show alert for processing
+            alert("Processing your donation...");
+          
+            setTimeout(() => {
+                alert("🎉 Donation successful! Thank you.");
+    
+                // Optionally close the modal
+                closeDonationModal();
+          
+                // Now submit the form to the fake_payment view to save data and generate the receipt
+                form.action = "{% url 'fake_payment' %}";  // Make sure this is the correct URL
+                form.submit();  // Proceed with the form submission to the actual endpoint
+            }, 1000); // Simulate delay of 1 second
+        });
+    </script>
+      
+      <script>
+        function togglePaymentFields(method) {
+          document.getElementById('upiField').style.display = (method === 'UPI') ? 'block' : 'none';
+          document.getElementById('walletField').style.display = (method === 'Wallet') ? 'block' : 'none';
+        }
+      </script>
+            
+
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          const likedPosts = new Set();
+      
+          // Like Post
+          document.querySelectorAll('.like-btn').forEach(button => {
+            button.addEventListener('click', function () {
+              const postCard = this.closest('.post-card');
+              const postId = postCard.getAttribute('data-post-id');
+      
+              if (likedPosts.has(postId)) {
+                alert("You've already liked this post.");
+                return;
+              }
+      
+              likedPosts.add(postId);
+              this.classList.add('liked');
+              this.innerHTML = '<i class="fas fa-thumbs-up"></i> Liked';
+            });
+          });
+      
+          // Share Post (Facebook by default)
+          document.querySelectorAll('.share-btn').forEach(button => {
+            button.addEventListener('click', function () {
+              const postUrl = this.getAttribute('data-post-url');
+              const shareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(postUrl)}`;
+              window.open(shareUrl, '_blank', 'width=600,height=400');
+            });
+          });
+      
+          // Temporary Commenting
+          document.querySelectorAll('.btn-comment').forEach(button => {
+            button.addEventListener('click', function () {
+              const postId = this.getAttribute('data-post-id');
+              const input = document.querySelector(`.comment-input[data-post-id="${postId}"]`);
+              const commentText = input.value.trim();
+      
+              if (!commentText) return;
+      
+              const commentBox = document.getElementById(`comments-${postId}`);
+              const newComment = document.createElement('div');
+              newComment.classList.add('comment-item');
+              newComment.innerHTML = `<strong>You:</strong> ${commentText}`;
+              commentBox.appendChild(newComment);
+      
+              input.value = '';
+            });
+          });
+        });
+      </script>
+
+    <script>
+        
+        function confirmLogout(event) {
+            event.preventDefault();
+        
+            if (window.confirm('Are you sure you want to logout?')) {
+                const loaderOverlay = document.getElementById('loader-overlay');
+                const logoutUrl = event.currentTarget.dataset.logoutUrl;
+        
+                if (loaderOverlay) {
+                    loaderOverlay.style.display = 'flex';
+                }
+        
+                setTimeout(function() {
+                    window.location.href = logoutUrl;
+                }, 1000);
+            }
+        }
+        
+
+        function showDonationModal() {
+            document.getElementById('paymentModal').style.display = 'block';
+        }
+        
+        function closeDonationModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // Show Donation Modal
+            document.querySelector('.btn.btn-primary[onclick*="showDonationModal"]')?.addEventListener('click', (e) => {
+                e.preventDefault();
+                showDonationModal();
+            });
+        
+            // Close Modal with close button
+            document.querySelector('#paymentModal .close')?.addEventListener('click', closeDonationModal);
+        
+            // Close Modal on outside click
+            window.addEventListener('click', (e) => {
+                const donationModal = document.getElementById('paymentModal');
+                if (e.target === donationModal) {
+                    closeDonationModal();
+                }
+            });
+        
+            // Optional: Donation Form Validation
+            document.getElementById('donationForm')?.addEventListener('submit', (e) => {
+                const amount = e.target.amount.value.trim();
+                if (!amount || isNaN(amount) || parseFloat(amount) <= 0) {
+                    e.preventDefault();
+                    alert('Please enter a valid donation amount');
+                    e.target.amount.focus();
+                }
+            });
+        });
+        
+    </script>
+
+
+    <script>
+        // Modal Handling
+        function showPostModal() {
+            document.getElementById('postModal').style.display = 'block';
+        }
+
+        function closePostModal() {
+            document.getElementById('postModal').style.display = 'none';
+        }
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            // New Post Button
+            document.querySelector('.btn-new-post').addEventListener('click', (e) => {
+                e.preventDefault();
+                showPostModal();
+            });
+
+            // Close Modal
+            document.querySelector('#postModal .close').addEventListener('click', closePostModal);
+
+            // Close when clicking outside modal
+            window.addEventListener('click', (e) => {
+                if (e.target === document.getElementById('postModal')) {
+                    closePostModal();
+                }
+            });
+
+            // Form Validation
+            document.getElementById('postForm').addEventListener('submit', (e) => {
+                const content = e.target.content.value.trim();
+                const image = e.target.image.files[0];
+                
+                if (!content && !image) {
+                    e.preventDefault();
+                    alert('Please provide either text content or an image');
+                    e.target.content.focus();
+                }
+            });
+        });
+
+        // Navigation Handling (from previous code)
+        document.addEventListener('DOMContentLoaded', function() {
+            // ... rest of your navigation code ...
+        });
+
+        // ... rest of your existing JavaScript functions ...
+    </script>
+
+    <script>
+        {% comment %} add post {% endcomment %}
+        document.getElementById('postForm').addEventListener('submit', function(e) {
+            const content = this.content.value.trim();
+            const image = this.image.files[0];
+            
+            if (!content && !image) {
+                e.preventDefault();
+                alert('Please provide either text content or an image');
+                this.content.focus();
+            }
+        });
+
+        {% comment %} showing the profile {% endcomment %}
+
+        function showProfileModal() {
+            const modal = document.getElementById('profileModal');
+            modal.style.display = 'block';
+            
+            // Pre-fill form data from server-side context
+            const form = document.getElementById('profileForm');
+            // Example: form.elements.first_name.value = "{{ request.user.first_name }}";
+        }
+        
+        // Close Modal Handlers
+        document.querySelector('#profileModal .close').addEventListener('click', () => {
+            document.getElementById('profileModal').style.display = 'none';
+        });
+        
+        window.addEventListener('click', (e) => {
+            if (e.target === document.getElementById('profileModal')) {
+            document.getElementById('profileModal').style.display = 'none';
+            }
+        });
+        
+        // Auto-open modal if form errors exist
+        document.addEventListener('DOMContentLoaded', () => {
+            {% if form.errors %}
+            showProfileModal();
+            {% endif %}
+        });
+
+        // Navigation functionality
+        document.addEventListener('DOMContentLoaded', function() {
+
+
+            // Handle sidebar navigation
+            const navLinks = document.querySelectorAll('.sidebar-nav a');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            // Function to show section
+            function showSection(sectionId) {
+                contentSections.forEach(section => {
+                    if (section.id === sectionId) {
+                        section.classList.add('active');
+                    } else {
+                        section.classList.remove('active');
+                    }
+                });
+            }
+
+            // Function to update active link
+            function updateActiveLink(link) {
+                navLinks.forEach(a => a.classList.remove('active'));
+                link.classList.add('active');
+            }
+
+            // Handle navigation clicks
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1) + '-section';
+                    updateActiveLink(this);
+                    showSection(targetId);
+                });
+            });
+
+            // Show dashboard section by default
+            showSection('dashboard-section');
+
+            // Handle notification button
+            const notificationBtn = document.querySelector('.btn-notification');
+            notificationBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                // Add notification functionality here
+                alert('Notifications feature coming soon!');
+            });
+
+
+            // Handle "Create New Post" button
+            const newPostBtn = document.querySelector('.btn-new-post');
+            newPostBtn.addEventListener('click', function() {
+                // Show post creation modal
+                showPostModal();
+            });
+
+            // Handle post actions (like, comment, share)
+            document.querySelectorAll('.btn-action').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const action = this.querySelector('i').className;
+                    
+                    if (action.includes('thumbs-up')) {
+                        handleLike(this);
+                    } else if (action.includes('comment-alt')) {
+                        handleComment(this);
+                    } else if (action.includes('share')) {
+                        handleShare(this);
+                    } else if (action.includes('bookmark')) {
+                        handleBookmark(this);
+                    }
+                });
+            });
+
+            // Handle emoji reactions
+            document.querySelectorAll('.emoji-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    handleEmojiReaction(this);
+                });
+            });
+
+            // Handle comment input
+            document.querySelectorAll('.comment-input').forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        handleCommentSubmit(this);
+                    }
+                });
+            });
+
+            // Initialize all sections
+            initializeSections();
+        });
+
+        // Initialize all sections
+        function initializeSections() {
+            // Load user's posts
+            loadUserPosts();
+            // Load messages
+            loadMessages();
+            // Load connections
+            loadConnections();
+            // Load events
+            loadEvents();
+            // Load career opportunities
+            loadCareerOpportunities();
+        }
+
+        // Handle like functionality
+        function handleLike(button) {
+            button.classList.toggle('active');
+            const count = button.querySelector('i').nextSibling;
+            if (button.classList.contains('active')) {
+                count.textContent = ' Liked';
+            } else {
+                count.textContent = ' Like';
+            }
+        }
+
+        // Handle comment functionality
+        function handleComment(button) {
+            const postCard = button.closest('.post-card');
+            const commentInput = postCard.querySelector('.comment-input');
+            commentInput.focus();
+        }
+
+        // Handle share functionality
+        function handleShare(button) {
+            // Add share functionality here
+            alert('Share feature coming soon!');
+        }
+
+        // Handle bookmark functionality
+        function handleBookmark(button) {
+            const icon = button.querySelector('i');
+            icon.classList.toggle('far');
+            icon.classList.toggle('fas');
+        }
+
+        // Handle emoji reactions
+        function handleEmojiReaction(button) {
+            const count = parseInt(button.textContent.split(' ')[1]) || 0;
+            button.textContent = `${button.textContent.split(' ')[0]} ${count + 1}`;
+        }
+
+        // Handle comment submission
+        function handleCommentSubmit(input) {
+            const comment = input.value.trim();
+            if (comment) {
+                // Add comment submission logic here
+                alert('Comment posted successfully!');
+                input.value = '';
+            }
+        }
+
+        // Handle quick stats card actions
+        document.querySelectorAll('.btn-manage').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const action = this.textContent.toLowerCase();
+                switch(action) {
+                    case 'manage':
+                        // Handle manage posts
+                        alert('Manage posts feature coming soon!');
+                        break;
+                    case 'view':
+                        // Handle view messages
+                        alert('View messages feature coming soon!');
+                        break;
+                    case 'rsvp':
+                        // Handle RSVP to events
+                        alert('RSVP feature coming soon!');
+                        break;
+                    case 'donate':
+                        break;
+                }
+            });
+        });
+
+        // Event handling functions
+        function handleRSVP(button) {
+            button.classList.toggle('active');
+            button.textContent = button.classList.contains('active') ? 'RSVP\'d' : 'RSVP';
+        }
+
+        function showEventDetails(button) {
+            // Show event details modal
+            alert('Event details feature coming soon!');
+        }
+
+        // Career functions
+        function showJobPostModal() {
+            // Show job posting modal
+            alert('Job posting feature coming soon!');
+        }
+
+        function applyForJob(button) {
+            // Handle job application
+            alert('Job application feature coming soon!');
+        }
+
+        function shareJob(button) {
+            // Handle job sharing
+            alert('Job sharing feature coming soon!');
+        }
+
+        function donateToFund(button) {
+            // Handle donation
+            alert('Donation processing feature coming soon!');
+        }
+
+        // Message functions
+        function showNewMessageModal() {
+            // Show new message modal
+            alert('New message feature coming soon!');
+        }
+
+        // Connection functions
+        function filterConnections(filter) {
+            // Filter connections based on status
+            alert('Connection filtering feature coming soon!');
+        }
+
+        function acceptConnection(button) {
+            // Handle connection acceptance
+            alert('Connection accepted!');
+        }
+
+        function rejectConnection(button) {
+            // Handle connection rejection
+            alert('Connection rejected!');
+        }
+
+        // Data loading functions
+        function loadUserPosts() {
+            // Load user's posts
+            // This would typically involve an API call
+        }
+
+        function loadMessages() {
+            // Load messages
+            // This would typically involve an API call
+        }
+
+        function loadConnections() {
+            // Load connections
+            // This would typically involve an API call
+        }
+
+        function loadEvents() {
+            // Load events
+            // This would typically involve an API call
+        }
+
+        function loadCareerOpportunities() {
+            // Load career opportunities
+            // This would typically involve an API call
+        }
+
+        // Add styles for section visibility
+        const style = document.createElement('style');
+        style.textContent = `
+            .content-section {
+                display: none;
+                opacity: 0;
+                transition: opacity 0.3s ease-in-out;
+            }
+
+            .content-section.active {
+                display: block;
+                opacity: 1;
+            }
+
+            .dashboard-content {
+                min-height: calc(100vh - 80px);
+                padding: 20px;
+            }
+
+            .section-header {
+                margin-bottom: 30px;
+                padding-bottom: 15px;
+                border-bottom: 2px solid #f0f2f5;
+            }
+
+            .section-header h2 {
+                color: #1e293b;
+                font-size: 24px;
+                margin: 0;
+            }
+
+            .header-actions {
+                display: flex;
+                gap: 10px;
+            }
+
+            .btn-secondary {
+                background: #f1f5f9;
+                color: #64748b;
+                padding: 0.8rem 1.5rem;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+                transition: all 0.2s;
+            }
+
+            .btn-secondary:hover {
+                background: #e2e8f0;
+                color: #1e293b;
+            }
+
+            .btn-secondary.active {
+                background: #2563eb;
+                color: white;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Add smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1) + '-section';
+                const targetSection = document.getElementById(targetId);
+                if (targetSection) {
+                    targetSection.scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Add loading states for sections
+        function showLoadingState(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.innerHTML = `
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Loading...</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Add error handling for section loading
+        function showErrorState(sectionId, errorMessage) {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.innerHTML = `
+                    <div class="error-state">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <p>${errorMessage}</p>
+                        <button class="btn-primary" onclick="retryLoading('${sectionId}')">Retry</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Add retry functionality
+        function retryLoading(sectionId) {
+            showLoadingState(sectionId);
+            // Implement retry logic here
+            setTimeout(() => {
+                loadSectionContent(sectionId);
+            }, 1000);
+        }
+
+        // Add section content loading
+        function loadSectionContent(sectionId) {
+            showLoadingState(sectionId);
+            // Simulate API call
+            setTimeout(() => {
+                const section = document.getElementById(sectionId);
+                if (section) {
+                    // Remove loading state
+                    section.classList.remove('loading');
+                    // Load actual content
+                    // This would typically involve an API call
+                }
+            }, 1000);
+        }
+
+        // Add styles for loading and error states
+        const loadingStyles = document.createElement('style');
+        loadingStyles.textContent = `
+            .loading-state {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                min-height: 200px;
+                gap: 20px;
+            }
+
+            .spinner {
+                width: 40px;
+                height: 40px;
+                border: 4px solid #f3f3f3;
+                border-top: 4px solid #2563eb;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+            }
+
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+
+            .error-state {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                min-height: 200px;
+                gap: 20px;
+                text-align: center;
+                color: #ef4444;
+            }
+
+            .error-state i {
+                font-size: 48px;
+            }
+        `;
+        document.head.appendChild(loadingStyles);
+    </script>
+</body>
+</html>
